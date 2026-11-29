@@ -20,7 +20,7 @@ Konzept-Demo eines digitalen Telefonassistenten für ambulante Pflegedienste: ni
 | Oberfläche | eine einzelne HTML-Datei, reines JavaScript ohne Framework und ohne Build-Schritt |
 | Audio | vorab erzeugte Sprachaufnahmen, als MP3 direkt in die Seite eingebettet (deshalb ist `index.html` rund 800 KB groß) |
 | Hosting | GitHub Pages |
-| Qualitätssicherung | GitHub Actions: HTML-Struktur, lokale Verweise und Skript-Syntax bei jedem Push |
+| Qualitätssicherung | Prüfskript für HTML-Struktur, lokale Verweise und Skript-Syntax, auch als GitHub-Actions-Workflow |
 
 ## Aufbau
 
