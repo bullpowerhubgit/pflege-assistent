@@ -1,4 +1,22 @@
-# Pflege-Telefonassistent
+# KI-Telefonassistent für medizinische Betriebe
+
+Sprach-Assistentin „Nina“ für Praxen, Therapie, Pflege, Apotheken, Kliniken und Tierärzte: nimmt Anrufe an, klärt mehrere Anliegen in einem Gespräch, bucht freie Termine und legt alles ins Dashboard des Teams.
+
+> Pilotphase. Noch nicht für echte Patientendaten freigegeben: Verträge zur Auftragsverarbeitung, Verschwiegenheit (§ 203 StGB) und der Cloud-Nachweis nach § 393 SGB V stehen aus.
+
+| Teil | Datei / Ort |
+|---|---|
+| Produktseite | `medizin.html` |
+| Dashboard (Login, Anliegen, Termine, Einstellungen) | `dashboard.html`, `dashboard.js` |
+| Datenbank und Schnittstelle | Supabase, Region Frankfurt (Quelltext nicht in diesem Repo) |
+| Sprach-Agent | ElevenLabs |
+| Browser-Test | `python3 tests/dashboard_test.py` (benötigt Playwright) |
+
+Der Schlüssel in `dashboard.js` ist der öffentliche Schlüssel. Der Schutz läuft über Zugriffsregeln je Betrieb in der Datenbank.
+
+---
+
+# Frühere Konzept-Demo: Pflege-Telefonassistent
 
 Konzept-Demo eines digitalen Telefonassistenten für ambulante Pflegedienste: nimmt Anrufe an, sortiert Routine von Dringendem und leitet alles Sensible an einen Menschen weiter. Der Assistent sagt dem Anrufer offen, dass er digital ist.
 

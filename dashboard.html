@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://zzqthowcgucgqwtapxpv.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Anliegen – Telefonassistent Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E📞%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f6f5;--fl:#fff;--tx:#17231f;--mu:#5a6b65;--li:#d9e1de;--ak:#0b6b57;--ak2:#e2f1ed;--rot:#b3261e;--rot2:#fdeceb;--or:#8a5200;--or2:#fdf1dd;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#101715;--fl:#18221f;--tx:#e8efec;--mu:#9db0a9;--li:#2c3a35;--ak:#5cc9ae;--ak2:#17352e;--rot:#ff9d95;--rot2:#3d1c1a;--or:#f2bd6b;--or2:#3a2a10;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+[hidden]{display:none!important}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 20px;background:var(--fl);border-bottom:1px solid var(--li)}
+h1{font-size:18px;margin:0}h2{font-size:18px;margin:0 0 12px}main{max-width:980px;margin:0 auto;padding:20px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--fl);border:1px solid var(--li);border-radius:8px;padding:9px 12px}
+button{cursor:pointer;min-height:42px}button.p{background:var(--ak);border-color:var(--ak);color:var(--fl);font-weight:600}button.l{border:0;background:none;color:var(--ak);padding:4px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--ak2);border-color:var(--ak);color:var(--ak);font-weight:600}
+:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+input,select,textarea{width:100%}label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}small{color:var(--mu);font-weight:400}
+.sp{flex:1}.reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}.reihe input,.reihe select{width:auto}
+.box{background:var(--fl);border:1px solid var(--li);border-radius:12px;padding:20px;margin-bottom:16px}.eng{max-width:420px;margin:8vh auto}
+.a{background:var(--fl);border:1px solid var(--li);border-radius:12px;padding:16px;margin-bottom:10px}.a.notfall{border-color:var(--rot)}
+.kopf{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.kopf b{font-size:16px}.zeit{color:var(--mu);font-size:14px;margin-left:auto}
+.m{font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2);color:var(--ak)}.m.notfall{background:var(--rot2);color:var(--rot)}.m.dringend{background:var(--or2);color:var(--or)}
+.a p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.wer{color:var(--mu);font-size:15px}.wer a{color:var(--ak);font-weight:600}
+#info{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:8px;max-width:90vw}
+.leer{text-align:center;color:var(--mu);padding:40px 10px}code{background:var(--bg);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<section id="login" class="box eng" hidden>
+  <h1>Telefonassistent</h1><p class="wer">Anmelden, um Ihre Anliegen zu sehen.</p>
+  <form id="f-login"><label for="mail">E-Mail</label><input id="mail" type="email" autocomplete="username" required>
+  <label for="pw">Passwort <small>mindestens 10 Zeichen</small></label><input id="pw" type="password" autocomplete="current-password" minlength="10" required>
+  <div class="reihe" style="margin-top:16px"><button class="p">Anmelden</button><button type="button" id="neu">Konto anlegen</button></div></form>
+</section>
+<section id="start" class="box eng" hidden>
+  <h1>Betrieb einrichten</h1>
+  <form id="f-start"><label for="b-name">Name des Betriebs</label><input id="b-name" maxlength="120" minlength="2" required>
+  <label for="b-br">Fachbereich</label><select id="b-br" required></select>
+  <p><button class="p">Einrichten</button></p></form>
+</section>
+<div id="app" hidden>
+<header><h1 id="titel"></h1><select id="wahl" aria-label="Betrieb wählen" style="width:auto" hidden></select><span class="sp"></span>
+  <nav role="tablist"><button role="tab" data-t="anliegen">Anliegen</button> <button role="tab" data-t="termine">Termine</button> <button role="tab" data-t="einst">Einstellungen</button></nav>
+  <button class="l" id="raus">Abmelden</button></header>
+<main>
+  <section id="t-anliegen">
+    <div class="reihe" id="filter"><button data-f="offen">Offen</button><button data-f="in_arbeit">In Arbeit</button><button data-f="erledigt">Erledigt</button><span class="sp"></span>
+      <input id="such" type="search" placeholder="Name, Nummer, Text" aria-label="Suchen"><button id="csv">CSV</button></div>
+    <div id="liste" aria-live="polite"></div>
+  </section>
+  <section id="t-termine" hidden>
+    <form class="box" id="f-term"><h2>Freie Zeiten anlegen</h2><p class="wer">Diese Zeiten darf der Assistent am Telefon vergeben.</p>
+      <div class="reihe"><label>Von <input type="date" id="d1" required></label><label>Bis <input type="date" id="d2" required></label><label>Ab <input type="time" id="z1" value="08:00" required></label><label>Bis <input type="time" id="z2" value="12:00" required></label><label>Minuten <input type="number" id="min" value="15" min="5" max="480" style="width:90px" required></label></div>
+      <div class="reihe" id="tage"></div><button class="p">Zeiten anlegen</button></form>
+    <h2>Gebucht</h2><div id="gebucht"></div><p class="wer" id="frei"></p>
+  </section>
+  <section id="t-einst" hidden><form class="box" id="f-einst">
+    <h2>Das weiß der Assistent</h2>
+    <label for="e-name">Name</label><input id="e-name" maxlength="120" required>
+    <label for="e-branche">Fachbereich</label><select id="e-branche"></select>
+    <label for="e-oeffnungszeiten">Öffnungszeiten</label><textarea id="e-oeffnungszeiten" rows="2" maxlength="600"></textarea>
+    <label for="e-adresse">Adresse</label><input id="e-adresse" maxlength="300">
+    <label for="e-bereitschaft">Bereitschaft <small>Name und Nummer außerhalb der Zeiten</small></label><input id="e-bereitschaft" maxlength="300">
+    <label for="e-infos">Weitere Infos <small>Anfahrt, Parken, Leistungen, häufige Fragen</small></label><textarea id="e-infos" rows="6" maxlength="4000"></textarea>
+    <label for="e-meldung_email">E-Mail für Hinweise <small>ohne Namen und Gesundheitsangaben</small></label><input id="e-meldung_email" type="email">
+    <label for="e-loeschfrist_tage">Anliegen automatisch löschen nach Tagen</label><input id="e-loeschfrist_tage" type="number" min="1" max="3650" required>
+    <p><button class="p">Speichern</button></p><p class="wer">Telefonnummer: <span id="e-tel"></span></p></form></section>
+</main></div>
+<div id="info" role="status" hidden></div>
+<noscript>Bitte JavaScript einschalten.</noscript>
+<script src="dashboard.js"></script>
+</body>
+</html>
